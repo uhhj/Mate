@@ -1,14 +1,26 @@
 <template>
   <view class="page">
-    <view class="hero">
-      <view class="hero-main">
-        <text class="brand">玩伴同行</text>
-        <text class="subtitle">贵阳线下公开场所陪玩与活动搭子平台</text>
-        <text class="hero-desc">覆盖南明区、云岩区、观山湖区、花溪区等贵阳本地活动场景。</text>
+    <view class="notice-box" :class="currentNotice.theme">
+      <view class="notice-left">
+          <view class="notice-badge">
+            <text class="notice-badge-text">{{ currentNotice.badge }}</text>
+          </view>
+
+          <text class="notice-title">{{ currentNotice.title }}</text>
+          <text class="notice-desc">{{ currentNotice.desc }}</text>
+
+          <view class="notice-dots">
+            <view
+              class="notice-dot"
+              v-for="(item, index) in notices"
+              :key="item.id"
+              :class="{ active: noticeIndex === index }"
+            />
+          </view>
       </view>
 
-      <view class="safe-badge">
-        <text class="safe-badge-text">仅限公开场所</text>
+      <view class="notice-arrow" @tap.stop="nextNotice">
+        <text class="notice-arrow-text">›</text>
       </view>
     </view>
 
@@ -32,7 +44,7 @@
     <view class="section">
       <view class="section-title-row">
         <text class="section-title">贵阳陪玩商家推荐</text>
-        <text class="section-more" @tap="openList('all')">全部</text>
+        <text class="section-more" @tap="goTalent">全部</text>
       </view>
 
       <view
@@ -46,6 +58,7 @@
             <text class="cover-title">{{ item.name.slice(0, 2) }}</text>
             <text class="cover-subtitle">商家照片位</text>
           </view>
+
           <view class="category-badge">
             <text class="category-badge-text">{{ item.category }}</text>
           </view>
@@ -55,8 +68,9 @@
           <view class="merchant-top">
             <view>
               <text class="merchant-name">{{ item.name }}</text>
-              <text class="merchant-meta">{{ item.city }} · {{ item.district }} · {{ item.orderCount }} 单</text>
+              <text class="merchant-meta">贵阳 · {{ item.district }} · {{ item.orderCount }} 单</text>
             </view>
+
             <view class="rating">
               <text class="rating-text">★ {{ item.rating }}</text>
             </view>
@@ -84,16 +98,47 @@
     <view class="safety-card">
       <text class="safety-title">线下安全边界</text>
       <text class="safety-desc">
-        平台仅支持公开场所活动陪同。禁止上门、酒店、私人住宅、车内等非公开空间服务。
+        平台仅支持公开场所活动陪同，禁止上门、酒店、私人住宅、车内等非公开空间服务。
       </text>
     </view>
   </view>
 </template>
 
 <script setup>
+import { computed, ref } from 'vue'
 import { mockMerchants } from '@/common/mock-merchants.js'
 
 const merchants = mockMerchants
+
+const noticeIndex = ref(0)
+
+const notices = [
+  {
+    id: 'safe',
+    badge: '平台安全公约',
+    title: '拒绝黄赌毒',
+    desc: '平台仅支持贵阳公开场所活动陪同，严禁低俗、违法、私下交易等内容。',
+    theme: 'notice-safe'
+  },
+  {
+    id: 'hire',
+    badge: '商家招募中',
+    title: '贵阳达人入驻',
+    desc: '桌游、剧本杀、探店、展会、运动等公开场所活动达人均可申请入驻。',
+    theme: 'notice-hire'
+  },
+  {
+    id: 'info',
+    badge: '平台说明',
+    title: '玩伴同行',
+    desc: '贵阳线下公开场所陪玩与活动搭子平台，先展示商家与达人，后续接入预约下单。',
+    theme: 'notice-info'
+  }
+]
+
+const currentNotice = computed(() => {
+  return notices[noticeIndex.value]
+})
 
 const categories = [
   '桌游搭子',
@@ -104,6 +149,10 @@ const categories = [
   '运动搭子'
 ]
 
+function nextNotice() {
+  noticeIndex.value = (noticeIndex.value + 1) % notices.length
+}
+
 function openList(category) {
   uni.navigateTo({
     url: `/pages/service/list?category=${encodeURIComponent(category)}`
@@ -113,6 +162,12 @@ function openList(category) {
 function openDetail(id) {
   uni.navigateTo({
     url: `/pages/service/detail?id=${id}`
+  })
+}
+
+function goTalent() {
+  uni.switchTab({
+    url: '/pages/talent/index'
   })
 }
 </script>
@@ -126,58 +181,102 @@ function openDetail(id) {
   margin: 0 auto;
 }
 
-.hero {
+.notice-box {
   position: relative;
-  padding: 38rpx 30rpx;
+  min-height: 250rpx;
+  padding: 34rpx 96rpx 30rpx 30rpx;
   border-radius: 30rpx;
-  background: linear-gradient(135deg, #12b886 0%, #22c1c3 100%);
-  box-shadow: 0 12rpx 30rpx rgba(18, 184, 134, 0.22);
   overflow: hidden;
+  box-shadow: 0 12rpx 30rpx rgba(18, 184, 134, 0.24);
+  display: flex;
+  align-items: center;
 }
 
-.hero-main {
-  position: relative;
-  z-index: 2;
+.notice-safe {
+  background: linear-gradient(135deg, #12b886 0%, #22c1c3 100%);
 }
 
-.brand {
+.notice-hire {
+  background: linear-gradient(135deg, #0ea5e9 0%, #12b886 100%);
+}
+
+.notice-info {
+  background: linear-gradient(135deg, #10b981 0%, #6366f1 100%);
+}
+
+.notice-left {
+  width: 100%;
+}
+
+.notice-badge {
+  align-self: flex-start;
+  display: inline-flex;
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.notice-badge-text {
+  color: #ffffff;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.notice-title {
   display: block;
+  margin-top: 18rpx;
   color: #ffffff;
   font-size: 46rpx;
   font-weight: 900;
   line-height: 1.2;
 }
 
-.subtitle {
-  display: block;
-  margin-top: 14rpx;
-  color: #ffffff;
-  font-size: 26rpx;
-  font-weight: 700;
-  line-height: 1.45;
-}
-
-.hero-desc {
+.notice-desc {
   display: block;
   margin-top: 12rpx;
-  color: rgba(255, 255, 255, 0.88);
+  color: rgba(255, 255, 255, 0.94);
   font-size: 24rpx;
   line-height: 1.55;
 }
 
-.safe-badge {
+.notice-arrow {
   position: absolute;
   right: 24rpx;
-  top: 24rpx;
-  padding: 8rpx 16rpx;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 64rpx;
+  height: 64rpx;
   border-radius: 999rpx;
-  background: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.24);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
-.safe-badge-text {
+.notice-arrow-text {
   color: #ffffff;
-  font-size: 22rpx;
-  font-weight: 800;
+  font-size: 58rpx;
+  font-weight: 700;
+  line-height: 1;
+  transform: translateY(-3rpx);
+}
+
+.notice-dots {
+  display: flex;
+  gap: 10rpx;
+  margin-top: 24rpx;
+}
+
+.notice-dot {
+  width: 12rpx;
+  height: 12rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.notice-dot.active {
+  width: 32rpx;
+  background: #ffffff;
 }
 
 .section {
