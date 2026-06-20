@@ -1,292 +1,403 @@
 <template>
-	<view class="page">
-		<view class="hero">
-			<view class="app-name">玩伴同行</view>
-			<view class="subtitle">线上游戏陪玩与线下公开场所活动搭子平台</view>
-		</view>
+  <view class="page">
+    <view class="hero">
+      <view class="hero-main">
+        <text class="brand">玩伴同行</text>
+        <text class="subtitle">贵阳线下公开场所陪玩与活动搭子平台</text>
+        <text class="hero-desc">覆盖南明区、云岩区、观山湖区、花溪区等贵阳本地活动场景。</text>
+      </view>
 
-		<view class="section">
-			<view class="section-title">选择陪玩方式</view>
-			<view class="entry-grid">
-				<view class="entry-card online" @click="goServiceList('online')">
-					<view class="entry-title">线上陪玩</view>
-					<view class="entry-desc">游戏开黑、语音陪伴、轻松组队</view>
-				</view>
-				<view class="entry-card offline" @click="goServiceList('offline')">
-					<view class="entry-title">线下陪玩</view>
-					<view class="entry-desc">公开场所活动搭子，安全见面</view>
-				</view>
-			</view>
-		</view>
+      <view class="safe-badge">
+        <text class="safe-badge-text">仅限公开场所</text>
+      </view>
+    </view>
 
-		<view class="section">
-			<view class="section-title">热门分类</view>
-			<view class="category-grid">
-				<view class="category-item" v-for="item in categories" :key="item">
-					{{ item }}
-				</view>
-			</view>
-		</view>
+    <view class="section">
+      <view class="section-title-row">
+        <text class="section-title">热门分类</text>
+      </view>
 
-		<view class="section">
-			<view class="section-title">推荐服务</view>
-			<view
-				class="service-card"
-				v-for="service in services"
-				:key="service.id"
-				@click="goDetail(service.id)"
-			>
-				<view class="card-header">
-					<view>
-						<view class="nickname">{{ service.nickname }}</view>
-						<view class="city">{{ service.city }} · {{ service.category }}</view>
-					</view>
-					<view class="type-tag" :class="service.type">
-						{{ service.type === 'online' ? '线上' : '线下' }}
-					</view>
-				</view>
-				<view class="service-title">{{ service.title }}</view>
-				<view class="service-desc">{{ service.description }}</view>
-				<view class="card-footer">
-					<view class="price">¥{{ service.price }}/小时</view>
-					<button class="detail-btn" size="mini" @click.stop="goDetail(service.id)">查看详情</button>
-				</view>
-			</view>
-		</view>
-	</view>
+      <view class="category-grid">
+        <view
+          class="category-item"
+          v-for="item in categories"
+          :key="item"
+          @tap="openList(item)"
+        >
+          <text class="category-text">{{ item }}</text>
+        </view>
+      </view>
+    </view>
+
+    <view class="section">
+      <view class="section-title-row">
+        <text class="section-title">贵阳陪玩商家推荐</text>
+        <text class="section-more" @tap="openList('all')">全部</text>
+      </view>
+
+      <view
+        class="merchant-card"
+        v-for="item in merchants"
+        :key="item.id"
+        @tap="openDetail(item.id)"
+      >
+        <view class="cover">
+          <view class="cover-placeholder">
+            <text class="cover-title">{{ item.name.slice(0, 2) }}</text>
+            <text class="cover-subtitle">商家照片位</text>
+          </view>
+          <view class="category-badge">
+            <text class="category-badge-text">{{ item.category }}</text>
+          </view>
+        </view>
+
+        <view class="merchant-body">
+          <view class="merchant-top">
+            <view>
+              <text class="merchant-name">{{ item.name }}</text>
+              <text class="merchant-meta">{{ item.city }} · {{ item.district }} · {{ item.orderCount }} 单</text>
+            </view>
+            <view class="rating">
+              <text class="rating-text">★ {{ item.rating }}</text>
+            </view>
+          </view>
+
+          <text class="merchant-title">{{ item.title }}</text>
+          <text class="merchant-desc">{{ item.description }}</text>
+
+          <view class="tag-row">
+            <view class="mini-tag" v-for="tag in item.tags" :key="tag">
+              <text class="mini-tag-text">{{ tag }}</text>
+            </view>
+          </view>
+
+          <view class="merchant-footer">
+            <text class="price">¥{{ item.price }}<text class="price-unit">/{{ item.unit }}</text></text>
+            <view class="detail-button" @tap.stop="openDetail(item.id)">
+              <text class="detail-button-text">查看商家</text>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <view class="safety-card">
+      <text class="safety-title">线下安全边界</text>
+      <text class="safety-desc">
+        平台仅支持公开场所活动陪同。禁止上门、酒店、私人住宅、车内等非公开空间服务。
+      </text>
+    </view>
+  </view>
 </template>
 
 <script setup>
-const categories = ['游戏陪玩', '桌游搭子', '剧本杀搭子', '运动搭子', '展会搭子', '探店搭子']
+import { mockMerchants } from '@/common/mock-merchants.js'
 
-const services = [
-	{
-		id: 1,
-		nickname: '小鹿',
-		city: '上海',
-		title: '王者荣耀轻松上分陪玩',
-		type: 'online',
-		category: '游戏陪玩',
-		price: 68,
-		duration: '1小时起',
-		description: '主打法师和辅助，适合娱乐开黑、语音聊天和新手指导。'
-	},
-	{
-		id: 2,
-		nickname: '阿辰',
-		city: '杭州',
-		title: '周末桌游新手友好搭子',
-		type: 'offline',
-		category: '桌游搭子',
-		price: 88,
-		duration: '2小时起',
-		description: '可约公开桌游店，擅长规则讲解和带新人融入局。'
-	},
-	{
-		id: 3,
-		nickname: '星野',
-		city: '北京',
-		title: '英雄联盟双排娱乐陪玩',
-		type: 'online',
-		category: '游戏陪玩',
-		price: 58,
-		duration: '1小时起',
-		description: '心态稳定不压力，主打下路组合和大乱斗娱乐。'
-	},
-	{
-		id: 4,
-		nickname: '南风',
-		city: '广州',
-		title: '城市探店拍照搭子',
-		type: 'offline',
-		category: '探店搭子',
-		price: 98,
-		duration: '2小时起',
-		description: '公开商圈约见，可一起探店、拍照、规划轻松路线。'
-	}
+const merchants = mockMerchants
+
+const categories = [
+  '桌游搭子',
+  '剧本杀搭子',
+  'KTV搭子',
+  '探店搭子',
+  '展会搭子',
+  '运动搭子'
 ]
 
-const goServiceList = (type) => {
-	uni.navigateTo({
-		url: `/pages/service/list?type=${type}`
-	})
+function openList(category) {
+  uni.navigateTo({
+    url: `/pages/service/list?category=${encodeURIComponent(category)}`
+  })
 }
 
-const goDetail = (id) => {
-	uni.navigateTo({
-		url: `/pages/service/detail?id=${id}`
-	})
+function openDetail(id) {
+  uni.navigateTo({
+    url: `/pages/service/detail?id=${id}`
+  })
 }
 </script>
 
 <style scoped>
 .page {
-	min-height: 100vh;
-	padding: 28rpx;
-	background: #f5f7f8;
-	box-sizing: border-box;
+  min-height: 100vh;
+  padding: 24rpx 24rpx 48rpx;
+  background: #f6f7f9;
+  max-width: 480px;
+  margin: 0 auto;
 }
 
 .hero {
-	padding: 42rpx 32rpx;
-	border-radius: 24rpx;
-	background: linear-gradient(135deg, #18a887, #38c2d0);
-	color: #ffffff;
-	box-shadow: 0 16rpx 36rpx rgba(24, 168, 135, 0.22);
+  position: relative;
+  padding: 38rpx 30rpx;
+  border-radius: 30rpx;
+  background: linear-gradient(135deg, #12b886 0%, #22c1c3 100%);
+  box-shadow: 0 12rpx 30rpx rgba(18, 184, 134, 0.22);
+  overflow: hidden;
 }
 
-.app-name {
-	font-size: 48rpx;
-	font-weight: 700;
-	line-height: 1.3;
+.hero-main {
+  position: relative;
+  z-index: 2;
+}
+
+.brand {
+  display: block;
+  color: #ffffff;
+  font-size: 46rpx;
+  font-weight: 900;
+  line-height: 1.2;
 }
 
 .subtitle {
-	margin-top: 14rpx;
-	font-size: 26rpx;
-	line-height: 1.6;
-	opacity: 0.92;
+  display: block;
+  margin-top: 14rpx;
+  color: #ffffff;
+  font-size: 26rpx;
+  font-weight: 700;
+  line-height: 1.45;
+}
+
+.hero-desc {
+  display: block;
+  margin-top: 12rpx;
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 24rpx;
+  line-height: 1.55;
+}
+
+.safe-badge {
+  position: absolute;
+  right: 24rpx;
+  top: 24rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.safe-badge-text {
+  color: #ffffff;
+  font-size: 22rpx;
+  font-weight: 800;
 }
 
 .section {
-	margin-top: 34rpx;
+  margin-top: 34rpx;
+}
+
+.section-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18rpx;
 }
 
 .section-title {
-	margin-bottom: 18rpx;
-	font-size: 32rpx;
-	font-weight: 700;
-	color: #172625;
+  color: #1f2933;
+  font-size: 32rpx;
+  font-weight: 900;
 }
 
-.entry-grid {
-	display: grid;
-	grid-template-columns: repeat(2, 1fr);
-	gap: 20rpx;
-}
-
-.entry-card {
-	padding: 30rpx 24rpx;
-	border-radius: 20rpx;
-	color: #ffffff;
-	box-sizing: border-box;
-}
-
-.entry-card.online {
-	background: #18a887;
-}
-
-.entry-card.offline {
-	background: #2b8fd8;
-}
-
-.entry-title {
-	font-size: 34rpx;
-	font-weight: 700;
-}
-
-.entry-desc {
-	margin-top: 12rpx;
-	font-size: 24rpx;
-	line-height: 1.5;
-	opacity: 0.92;
+.section-more {
+  color: #12b886;
+  font-size: 24rpx;
+  font-weight: 800;
 }
 
 .category-grid {
-	display: grid;
-	grid-template-columns: repeat(3, 1fr);
-	gap: 16rpx;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16rpx;
 }
 
 .category-item {
-	padding: 22rpx 10rpx;
-	border-radius: 16rpx;
-	background: #ffffff;
-	color: #253b39;
-	font-size: 26rpx;
-	text-align: center;
-	box-shadow: 0 8rpx 24rpx rgba(31, 52, 49, 0.06);
+  width: calc((100% - 32rpx) / 3);
+  height: 76rpx;
+  border-radius: 18rpx;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8rpx 22rpx rgba(15, 23, 42, 0.05);
 }
 
-.service-card {
-	margin-bottom: 20rpx;
-	padding: 26rpx;
-	border-radius: 20rpx;
-	background: #ffffff;
-	box-shadow: 0 8rpx 24rpx rgba(31, 52, 49, 0.07);
+.category-text {
+  color: #344054;
+  font-size: 24rpx;
+  font-weight: 700;
 }
 
-.card-header,
-.card-footer {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 20rpx;
+.merchant-card {
+  margin-bottom: 24rpx;
+  border-radius: 28rpx;
+  background: #ffffff;
+  overflow: hidden;
+  box-shadow: 0 12rpx 30rpx rgba(15, 23, 42, 0.08);
 }
 
-.nickname {
-	font-size: 30rpx;
-	font-weight: 700;
-	color: #172625;
+.cover {
+  position: relative;
+  height: 260rpx;
+  background: #dff7ef;
 }
 
-.city {
-	margin-top: 8rpx;
-	font-size: 24rpx;
-	color: #7a8a88;
+.cover-placeholder {
+  height: 100%;
+  background: linear-gradient(135deg, #dff7ef 0%, #e9f3ff 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
-.type-tag {
-	flex-shrink: 0;
-	padding: 8rpx 16rpx;
-	border-radius: 999rpx;
-	font-size: 22rpx;
-	color: #ffffff;
+.cover-title {
+  color: #12b886;
+  font-size: 48rpx;
+  font-weight: 900;
 }
 
-.type-tag.online {
-	background: #18a887;
+.cover-subtitle {
+  margin-top: 8rpx;
+  color: #667085;
+  font-size: 24rpx;
 }
 
-.type-tag.offline {
-	background: #2b8fd8;
+.category-badge {
+  position: absolute;
+  left: 20rpx;
+  bottom: 20rpx;
+  padding: 8rpx 16rpx;
+  border-radius: 999rpx;
+  background: rgba(17, 24, 39, 0.72);
 }
 
-.service-title {
-	margin-top: 22rpx;
-	font-size: 32rpx;
-	font-weight: 700;
-	color: #172625;
+.category-badge-text {
+  color: #ffffff;
+  font-size: 22rpx;
+  font-weight: 800;
 }
 
-.service-desc {
-	margin-top: 12rpx;
-	font-size: 26rpx;
-	line-height: 1.6;
-	color: #5f6f6d;
+.merchant-body {
+  padding: 24rpx;
 }
 
-.card-footer {
-	margin-top: 22rpx;
+.merchant-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.merchant-name {
+  display: block;
+  color: #111827;
+  font-size: 30rpx;
+  font-weight: 900;
+}
+
+.merchant-meta {
+  display: block;
+  margin-top: 8rpx;
+  color: #8a8f99;
+  font-size: 22rpx;
+}
+
+.rating {
+  padding: 8rpx 14rpx;
+  border-radius: 999rpx;
+  background: #fff7ed;
+}
+
+.rating-text {
+  color: #f97316;
+  font-size: 22rpx;
+  font-weight: 800;
+}
+
+.merchant-title {
+  display: block;
+  margin-top: 20rpx;
+  color: #1f2933;
+  font-size: 30rpx;
+  font-weight: 900;
+  line-height: 1.35;
+}
+
+.merchant-desc {
+  display: block;
+  margin-top: 10rpx;
+  color: #667085;
+  font-size: 24rpx;
+  line-height: 1.6;
+}
+
+.tag-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10rpx;
+  margin-top: 16rpx;
+}
+
+.mini-tag {
+  padding: 6rpx 12rpx;
+  border-radius: 999rpx;
+  background: #f2f4f7;
+}
+
+.mini-tag-text {
+  color: #667085;
+  font-size: 22rpx;
+}
+
+.merchant-footer {
+  margin-top: 22rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
 }
 
 .price {
-	font-size: 32rpx;
-	font-weight: 700;
-	color: #f06a3d;
+  color: #ff6b35;
+  font-size: 34rpx;
+  font-weight: 900;
 }
 
-.detail-btn {
-	margin: 0;
-	padding: 0 22rpx;
-	border-radius: 999rpx;
-	background: #18a887;
-	color: #ffffff;
-	font-size: 24rpx;
-	line-height: 56rpx;
+.price-unit {
+  color: #ff6b35;
+  font-size: 22rpx;
+  font-weight: 600;
 }
 
-.detail-btn::after {
-	border: none;
+.detail-button {
+  padding: 16rpx 30rpx;
+  border-radius: 999rpx;
+  background: #12b886;
+}
+
+.detail-button-text {
+  color: #ffffff;
+  font-size: 24rpx;
+  font-weight: 900;
+}
+
+.safety-card {
+  margin-top: 26rpx;
+  padding: 24rpx;
+  border-radius: 22rpx;
+  background: #fff7ed;
+  border: 1rpx solid #fed7aa;
+}
+
+.safety-title {
+  display: block;
+  color: #c2410c;
+  font-size: 28rpx;
+  font-weight: 900;
+}
+
+.safety-desc {
+  display: block;
+  margin-top: 12rpx;
+  color: #9a3412;
+  font-size: 24rpx;
+  line-height: 1.6;
 }
 </style>

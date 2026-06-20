@@ -1,61 +1,60 @@
 {
-	"pages": [
-		{
-			"path": "pages/index/index",
-			"style": {
-				"navigationBarTitleText": "玩伴同行"
-			}
-		},
-		{
-			"path": "pages/service/list",
-			"style": {
-				"navigationBarTitleText": "服务列表"
-			}
-		},
-		{
-			"path": "pages/service/detail",
-			"style": {
-				"navigationBarTitleText": "服务详情"
-			}
-		},
-		{
-			"path": "pages/order/list",
-			"style": {
-				"navigationBarTitleText": "我的订单"
-			}
-		},
-		{
-			"path": "pages/profile/index",
-			"style": {
-				"navigationBarTitleText": "我的"
-			}
-		}
-	],
-	"globalStyle": {
-		"navigationBarTextStyle": "black",
-		"navigationBarTitleText": "玩伴同行",
-		"navigationBarBackgroundColor": "#F7FFFC",
-		"backgroundColor": "#F5F7F8"
-	},
-	"tabBar": {
-		"color": "#7A8A88",
-		"selectedColor": "#18A887",
-		"backgroundColor": "#FFFFFF",
-		"borderStyle": "black",
-		"list": [
-			{
-				"pagePath": "pages/index/index",
-				"text": "首页"
-			},
-			{
-				"pagePath": "pages/order/list",
-				"text": "订单"
-			},
-			{
-				"pagePath": "pages/profile/index",
-				"text": "我的"
-			}
-		]
-	},
-	"uniIdRouter": {}
+  "pages": [
+    {
+      "path": "pages/index/index",
+      "style": {
+        "navigationBarTitleText": "玩伴同行"
+      }
+    },
+    {
+      "path": "pages/service/list",
+      "style": {
+        "navigationBarTitleText": "商家列表"
+      }
+    },
+    {
+      "path": "pages/service/detail",
+      "style": {
+        "navigationBarTitleText": "商家详情"
+      }
+    },
+    {
+      "path": "pages/order/list",
+      "style": {
+        "navigationBarTitleText": "我的订单"
+      }
+    },
+    {
+      "path": "pages/profile/index",
+      "style": {
+        "navigationBarTitleText": "我的"
+      }
+    }
+  ],
+  "globalStyle": {
+    "navigationBarTextStyle": "white",
+    "navigationBarTitleText": "玩伴同行",
+    "navigationBarBackgroundColor": "#12B886",
+    "backgroundColor": "#F6F7F9"
+  },
+  "tabBar": {
+    "color": "#8A8F99",
+    "selectedColor": "#12B886",
+    "backgroundColor": "#FFFFFF",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页"
+      },
+      {
+        "pagePath": "pages/order/list",
+        "text": "订单"
+      },
+      {
+        "pagePath": "pages/profile/index",
+        "text": "我的"
+      }
+    ]
+  }
 }
